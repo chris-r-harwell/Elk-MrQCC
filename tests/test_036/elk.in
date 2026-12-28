@@ -1,0 +1,45 @@
+
+! Electric field gradient of an N2 molecule in a box with muffin-tin gradient
+! smoothing enabled (msmgmt=4). The EFG derivatives must not be smoothed.
+
+tasks
+  0
+  115
+  500
+
+test
+ .true.
+
+xctype
+  3
+
+lmaxi
+  2
+
+msmgmt
+  4
+
+molecule
+ .true.
+
+! small cut-off for testing purposes
+rgkmax
+  5.0
+
+epspot
+  1.e-8
+
+avec
+  8.0  0.0  0.0
+  0.0  8.0  0.0
+  0.0  0.0  8.0
+
+sppath
+  '../../species/'
+
+atoms
+  1                                     : nspecies
+  'N.in'                                : spfname
+  2                                     : natoms; atposc, bfcmt below
+  0.0  0.0 -1.04   0.0  0.0  0.0
+  0.0  0.0  1.04   0.0  0.0  0.0

@@ -18,11 +18,14 @@ use modtest
 !    {\partial{\bf r}_i\partial{\bf r}_j}\right|_{{\bf r}={\bf r}_{\alpha}}, $$
 !   where $V'_{\rm C}$ is the Coulomb potential with the $l=m=0$ component
 !   removed in each muffin-tin. The derivatives are computed explicitly using
-!   the routine {\tt gradrfmt}.
+!   the routine {\tt gradrfmt} with the muffin-tin gradient smoothing
+!   ({\tt msmgmt}) disabled, since smoothing biases the derivatives near the
+!   nucleus.
 !
 ! !REVISION HISTORY:
 !   Created May 2004 (JKD)
 !   Fixed serious problem, November 2006 (JKD)
+!   Disabled gradient smoothing, December 2026
 !EOP
 !BOC
 implicit none
@@ -31,6 +34,7 @@ integer, parameter :: lwork=10
 integer is,ia,ias
 integer nr,nri,ir
 integer np,i,j,info
+integer msmgmt0
 real(8) efg(3,3),a(3,3)
 real(8) w(3),work(lwork)
 ! allocatable arrays
@@ -49,6 +53,9 @@ call init0
 call readstate
 ! allocate local arrays
 allocate(rfmt(npmtmax),grfmt1(npmtmax,3),grfmt2(npmtmax,3))
+! disable muffin-tin gradient smoothing for the EFG derivatives
+msmgmt0=msmgmt
+msmgmt=0
 open(50,file='EFG.OUT',form='FORMATTED')
 write(50,*)
 write(50,'("(electric field gradient tensor is in Cartesian coordinates)")')
@@ -103,6 +110,8 @@ do is=1,nspecies
   end do
 end do
 close(50)
+! restore the smoothing order
+msmgmt=msmgmt0
 write(*,*)
 write(*,'("Info(writeefg): electric field gradient written to EFG.OUT")')
 deallocate(rfmt,grfmt1,grfmt2)
